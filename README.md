@@ -1,32 +1,48 @@
-# CADPOINT Certificate Verification Website
+# CADPOINT Certificate Verification Website — V4
 
-## Folder structure
+## Exact project structure
 
 ```text
 /
 ├── index.html
+├── vercel.json
 ├── verify/
-│   └── CPSW19026.html
-├── certimg/
-│   ├── CPSW19026-001.png
-│   └── CPSW19026-002.png
-└── vercel.json
+│   ├── CPSW19026.html
+│   └── CPSW19026/
+│       └── index.html
+└── certimg/
+    ├── CPSW19026-001.png
+    └── CPSW19026-002.png
 ```
 
-## Lookup and naming
+## Certificate route
 
-The main page accepts the printed certificate number (example `CP/SW/19/026`), normalizes it by removing punctuation, and redirects to `/verify/CPSW19026.html`. The individual HTML page displays certificate details and its two images.
+The main search page redirects to:
 
-Image naming rule: remove all non-alphanumeric characters from the certificate number, then append `-001.png` for the front and `-002.png` for the second page. Store all certificate images in `certimg/`.
+`/verify/CPSW19026/`
 
-## Add a new certificate
+This route is backed by the real static file `verify/CPSW19026/index.html`, rather than relying on a rewrite rule. The legacy `/verify/CPSW19026.html` file is also included.
 
-1. Add its printed certificate number to the `certificateNumbers` array in `index.html`.
-2. Create a matching HTML file in `verify/`, named with the normalized certificate number, e.g. `ABCD20123.html`. Copy `verify/CPSW19026.html` and update the certificate details and image paths.
-3. Add `ABCD20123-001.png` and `ABCD20123-002.png` to `certimg/`. In the detail page use `../certimg/ABCD20123-001.png` and `../certimg/ABCD20123-002.png`.
+## Images
 
-## Deploy
+- `certimg/CPSW19026-001.png` — certificate front
+- `certimg/CPSW19026-002.png` — certificate second page
 
-Upload all project files and folders to GitHub, import the repository into Vercel, select **Other** as Framework Preset, and deploy without a build command.
+For `CP/SW/19/026`, punctuation is removed to produce `CPSW19026`.
 
-The site is static. Searchable numbers and individual records are public in the website source. A matching entry confirms publication on this portal, not independent legal authentication.
+## Deploy correctly to Vercel
+
+1. Extract this ZIP.
+2. In GitHub, open the repository connected to the Vercel project.
+3. Upload the **contents inside** `cadpoint-verification-site-v4` to the repository root. Do not upload the enclosing folder as an extra nested directory.
+4. Confirm `index.html`, `vercel.json`, `verify/`, and `certimg/` appear at the same repository level.
+5. In Vercel → Project → Settings → Build and Development Settings, set Root Directory to `./` (repository root). For this plain HTML project, Framework Preset: Other; Build Command: blank; Output Directory: blank.
+6. Commit/push to the production branch and wait for the new deployment to finish. Confirm the latest deployment is marked Ready.
+
+## Test after deployment
+
+- `/` — main search page
+- `/verify/CPSW19026/` — certificate detail page (main route)
+- `/verify/CPSW19026.html` — alternate direct HTML route
+
+If all three return 404, Vercel is not deploying the repository root containing these files, or the deployment is not from the latest commit.
